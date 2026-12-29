@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { hasPrices, shop } from '../config/shop';
+---
+<Base title="Faleminderit: Vjollce" description="Porosia u pranua." noindex>
+  <section style="background: var(--lilac)">
+    <div class="wrap stack" style="gap: 24px; align-items: flex-start; padding-block: clamp(72px, 10vw, 150px)">
+      <h1 class="display">Faleminderit<span id="emri"></span>!</h1>
+      <p class="lead" style="max-width: 34em"><span id="numri" hidden>Numri i porosisë është <strong></strong>. </span>Të kontaktojmë{' '}<span id="tel" hidden>në <strong style="white-space: nowrap"></strong> </span>për ta konfirmuar {hasPrices ? 'porosinë' : 'çmimin dhe dërgesën'}, pastaj e nisim.</p>
+      <p>Nëse don ta ndryshosh diçka, na shkruaj në <a href={`https://www.instagram.com/${shop.instagram}/`} style="font-weight: 600">Instagram, @{shop.instagram}</a>.</p>
+      <a class="btn" href="/">Kthehu në fillim</a>
+    </div>
+  </section>
+</Base>
+<script>
+  try {
+    const o = JSON.parse(sessionStorage.getItem('vjollce-porosia') ?? 'null') as { number: string; name: string; phone: string } | null;
+    if (o) {
+      document.querySelector('#emri')!.textContent = `, ${o.name.trim().split(/\s+/)[0]}`;
+      for (const [id, value] of [['#numri', o.number], ['#tel', o.phone]] as const) {
+        const el = document.querySelector<HTMLElement>(id)!;
+        el.querySelector('strong')!.textContent = value;
+        el.hidden = false;
+      }
+    }
+  } catch { /* pa ruajtje në shfletues, mesazhi i përgjithshëm mjafton */ }
+</script>

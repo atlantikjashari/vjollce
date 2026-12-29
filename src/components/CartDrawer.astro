@@ -1,0 +1,40 @@
+---
+import { getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import { hasPrices, products } from '../config/shop';
+import { shot } from '../lib/images';
+const thumbs = await Promise.all(products.map(async (p) => ({ slug: p.slug, src: (await getImage({ src: shot('palosur', p.slug), width: 264, height: 330, fit: 'cover', format: 'webp', quality: 72 })).src })));
+---
+<div hidden>{thumbs.map((t) => <i data-thumb={t.slug} data-src={t.src} />)}</div>
+<template id="line-template">
+  <li class="line">
+    <img alt="" width="88" height="110" loading="lazy" />
+    <div class="line__info">
+      <div class="line__row" style="align-items: flex-start">
+        <div><p class="title-3" style="font-family: var(--display)" data-name></p><p class="small" data-size></p></div>
+        <p style="font-weight: 600; white-space: nowrap" data-price></p>
+      </div>
+      <div class="line__row">
+        <div class="qty"><button type="button" data-minus>−</button><output></output><button type="button" data-plus>+</button></div>
+        <button class="remove" type="button" data-remove>Hiqe</button>
+      </div>
+    </div>
+  </li>
+</template>
+<dialog id="shporta" class="drawer" aria-labelledby="shporta-titulli">
+  <div class="drawer__in">
+    <div class="drawer__top">
+      <h2 class="title-2" id="shporta-titulli">Shporta</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Mbylle shportën"><Icon name="close" /></button>
+    </div>
+    <div class="drawer__body">
+      <ul data-lines data-when="full" hidden></ul>
+      <div class="empty" data-when="empty"><p class="lead">Shporta është bosh.</p><a class="btn" href="/#batanijet">Zgjidhe një batanije</a></div>
+    </div>
+    <div class="drawer__end" data-when="full" hidden>
+      {hasPrices && <p class="total"><span>Totali</span><span data-total></span></p>}
+      <p class="small">{hasPrices ? 'Nuk paguan në website. Dërgesën e konfirmojmë bashkë.' : 'Nuk paguan në website. Çmimin dhe dërgesën i konfirmojmë bashkë para se ta nisim.'}</p>
+      <a class="btn btn--wide" href="/porosia">Vazhdo te porosia</a>
+    </div>
+  </div>
+</dialog>

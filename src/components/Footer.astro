@@ -1,0 +1,25 @@
+---
+import KnitBand from './KnitBand.astro';
+import Logo from './Logo.astro';
+import { shop } from '../config/shop';
+---
+<footer class="footer" id="kontakti">
+  <div class="wrap footer__in">
+    <div class="stack" style="gap: 20px; max-width: 360px">
+      <a href="/" aria-label="Vjollce, faqja kryesore" style="line-height: 0; width: 190px"><Logo ink="#fff" /></a>
+      <p style="color: var(--haze)">Batanije të thurura me fije të trashë. Dërgojmë në tërë Kosovën.</p>
+    </div>
+    <div class="footer__links">
+      <ul>
+        <li><a href="/#batanijet">Batanijet</a></li>
+        <li><a href="/#porositja">Si porositet</a></li>
+        <li><a href="/privatesia">Privatësia</a></li>
+      </ul>
+      <ul>
+        <li><a href={`https://www.instagram.com/${shop.instagram}/`}>Instagram: @{shop.instagram}</a></li>
+        {shop.email && <li><a href={`mailto:${shop.email}`}>{shop.email}</a></li>}
+      </ul>
+    </div>
+  </div>
+  <div class="footer__band"><KnitBand /></div>
+</footer>

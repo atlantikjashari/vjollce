@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import { fromPrice, euro, type Product } from '../config/shop';
+import { shot } from '../lib/images';
+interface Props { product: Product }
+const { product: p } = Astro.props;
+const sizes = '(max-width: 1080px) 46vw, 340px';
+---
+<a class="card" href={`/batanijet/${p.slug}`}>
+  {p.badge && <span class="badge">{p.badge}</span>}
+  <div class="card__photo">
+    <Image src={shot('palosur', p.slug)} alt={`Batanije e palosur në ngjyrën ${p.name}`} widths={[240, 360, 540, 720]} sizes={sizes} />
+    <Image class="alt" src={shot('divan', p.slug)} alt="" widths={[240, 360, 540, 720]} sizes={sizes} />
+  </div>
+  <div class="card__row">
+    <h3 class="title-3">{p.name}</h3>
+    <span class:list={['card__price', { 'is-price': fromPrice !== null }]}>{fromPrice === null ? 'Çmimi me marrëveshje' : `nga ${euro(fromPrice)}`}</span>
+  </div>
+</a>

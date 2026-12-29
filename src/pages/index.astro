@@ -1,0 +1,70 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { hasPrices, products, shop } from '../config/shop';
+import { image } from '../lib/images';
+const ways = [
+  { img: 'divan-kumbull', title: 'Mbi divan', text: 'Hidhe lirshëm mbi një cep, pa e drejtuar.', pos: '50% 45%' },
+  { img: 'rrotull', title: 'E mbështjellë në shportë', text: 'Rri afër kur të duhet dhe duket mirë edhe e mbledhur.', pos: '50% 60%' },
+  { img: 'tri-ngjyra', title: 'E palosur në raft', text: 'Dy ose tri ngjyra njëra mbi tjetrën.', pos: '50% 55%' },
+];
+const ld = { '@context': 'https://schema.org', '@type': 'OnlineStore', name: shop.name, url: shop.url, logo: `${shop.url}/apple-touch-icon.png`, areaServed: 'XK', sameAs: [`https://www.instagram.com/${shop.instagram}/`] };
+---
+<Base title="Vjollce: batanije me fije të trashë" description="Batanije të thurura me fije shumë të trashë, për divanin dhe krevatin. Zgjidhe ngjyrën dhe porosite online. Dërgesë në tërë Kosovën.">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <section class="hero">
+    <Picture class="hero__pic" pictureAttributes={{ class: 'hero__img' }} src={image('hero')} formats={['avif', 'webp']} alt="Batanije e trashë në vjollcë të çelët, e hedhur mbi një divan të bardhë" widths={[640, 960, 1440, 1920, 2400]} sizes="(max-width: 760px) 200vw, 100vw" loading="eager" fetchpriority="high" />
+    <div class="wrap">
+      <div class="hero__text">
+        <h1 class="display">E trashë.<br />E butë.<br />E jotja.</h1>
+        <p class="lead" style="max-width: 24em">Batanije të thurura me fije shumë të trashë, për divanin dhe krevatin.</p>
+        <a class="btn" href="#batanijet">Shiko batanijet</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="batanijet">
+    <div class="wrap stack" style="gap: 40px">
+      <h2 class="title-1">Zgjidhe ngjyrën tënde</h2>
+      <div class="grid-4">{products.map((p) => <ProductCard product={p} />)}</div>
+    </div>
+  </section>
+
+  <section class="section" style="background: var(--mist)">
+    <div class="wrap split">
+      <div class="rounded-lg rise"><Image src={image('thurja-vjollce-e-celet')} alt="Thurja e trashë nga afër" widths={[480, 760, 1080]} sizes="(max-width: 860px) 92vw, 760px" style="width: 100%; aspect-ratio: 5 / 4; object-fit: cover" /></div>
+      <div class="stack" style="gap: 22px; max-width: 480px">
+        <h2 class="title-1">Thurja shihet nga larg</h2>
+        <p class="lead">Fija është aq e trashë sa mund t’i numërosh thurjet me sy. Një batanije e vetme mjafton për ta ndryshuar dhomën.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap stack" style="gap: 40px">
+      <h2 class="title-1">Tri mënyra për ta mbajtur</h2>
+      <div class="grid-3">
+        {ways.map((w) => (
+          <div class="stack rise" style="gap: 8px">
+            <Image class="rounded" src={image(w.img)} alt="" widths={[360, 540, 800]} sizes="(max-width: 760px) 92vw, 440px" style={`width: 100%; aspect-ratio: 1; object-fit: cover; object-position: ${w.pos}`} />
+            <h3 class="title-3" style="margin-top: 12px">{w.title}</h3>
+            <p class="muted" style="max-width: 34ch">{w.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="porositja" style="background: var(--lilac)">
+    <div class="wrap stack" style="gap: 44px">
+      <h2 class="title-1">Porosia në tre hapa</h2>
+      <ol class="grid-3 steps">
+        <li><h3 class="title-3">Zgjidhe ngjyrën dhe madhësinë</h3><p style="max-width: 34ch">Nëse s’je i sigurt për ngjyrën, na shkruaj në Instagram.</p></li>
+        <li><h3 class="title-3">Shkruaje adresën</h3><p style="max-width: 34ch">Emri, numri, emaili dhe adresa. Nuk paguan në website.</p></li>
+        <li><h3 class="title-3">Prite te dera</h3><p style="max-width: 34ch">{hasPrices ? 'Të kontaktojmë për ta konfirmuar dhe e nisim.' : 'Të kontaktojmë për çmimin dhe dërgesën, pastaj e nisim.'}</p></li>
+      </ol>
+      <a class="btn" href="#batanijet" style="align-self: flex-start">Shiko batanijet</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import { hasPrices, municipalities } from '../config/shop';
+---
+<Base title="Porosia: Vjollce" description="Shkruaje adresën dhe dërgoje porosinë. Pa pagesë në website." noindex>
+  <div class="wrap">
+    <div class="empty" data-when="empty" hidden style="padding-block: var(--section)">
+      <h1 class="title-1">Shporta është bosh</h1><p class="lead">Zgjidhe një batanije dhe kthehu këtu.</p><a class="btn" href="/#batanijet">Shiko batanijet</a>
+    </div>
+    <div class="checkout" data-when="full" hidden>
+      <form id="porosia" class="stack" style="gap: 32px" novalidate>
+        <div class="stack" style="gap: 12px"><h1 class="title-1">Ku ta sjellim?</h1><p class="muted" style="max-width: 46ch">Nuk paguan tash. Të kontaktojmë për ta konfirmuar porosinë{hasPrices ? '' : ' dhe çmimin'}, pastaj e nisim. Dërgojmë vetëm në Kosovë.</p></div>
+        <div class="form">
+          <div class="alert" id="gabimi" role="alert" tabindex="-1" hidden></div>
+          <div class="field field--wide"><label for="name">Emri dhe mbiemri</label><input id="name" name="name" type="text" autocomplete="name" required maxlength="100" /><p class="err" id="name-err" hidden></p></div>
+          <div class="field"><label for="phone">Numri i telefonit</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="044 123 456" required maxlength="40" /><p class="err" id="phone-err" hidden></p></div>
+          <div class="field"><label for="email">Emaili</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="emri@gmail.com" required maxlength="160" /><p class="err" id="email-err" hidden></p></div>
+          <div class="field"><label for="city">Komuna</label><select id="city" name="city" autocomplete="address-level2" required><option value="">Zgjidhe komunën</option>{municipalities.map((m) => <option>{m}</option>)}</select><p class="err" id="city-err" hidden></p></div>
+          <div class="field"><label for="address">Adresa</label><input id="address" name="address" type="text" autocomplete="street-address" placeholder="Rruga dhe numri, ose fshati" required maxlength="200" /><p class="err" id="address-err" hidden></p></div>
+          <div class="field field--wide"><label for="note">Shënim <span class="muted" style="font-weight: 400">(nuk është i detyrueshëm)</span></label><textarea id="note" name="note" maxlength="500" placeholder="Kati, hyrja, ose ora kur të gjejmë"></textarea></div>
+          <div class="trap" aria-hidden="true"><label for="website">Mos e plotëso</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+        </div>
+        <div class="stack" style="gap: 14px">
+          <button class="btn btn--wide" type="submit">Dërgoje porosinë</button>
+          <p class="small">Të dhënat i përdorim vetëm për porosinë tënde. <a class="link" href="/privatesia">Privatësia</a></p>
+        </div>
+      </form>
+      <aside class="summary" aria-labelledby="permbledhja">
+        <h2 class="title-2" id="permbledhja">Porosia jote</h2>
+        <ul data-lines></ul>
+        <p class="total" style="border-top: 2px solid var(--line); padding-top: 18px"><span>{hasPrices ? 'Totali' : 'Çmimi'}</span><span data-total></span></p>
+      </aside>
+    </div>
+    <noscript><p class="lead" style="padding-block: 80px">Për të porositur duhet JavaScript i ndezur. Mund të na shkruash edhe në Instagram.</p></noscript>
+  </div>
+</Base>
+<script>
+  import { validateCustomer, type FieldErrors } from '../lib/order';
+  import { clearCart, readCart } from '../lib/cart';
+  const form = document.querySelector<HTMLFormElement>('#porosia')!;
+  const alertBox = document.querySelector<HTMLElement>('#gabimi')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const fields = ['name', 'phone', 'email', 'city', 'address'] as const;
+  const input = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  // I njëjti çelës për çdo riprovim, që një lidhje e dobët të mos bëjë dy porosi.
+  let key: string = crypto.randomUUID();
+  let tried = false;
+
+  function show(errors: FieldErrors, only?: string) {
+    for (const f of fields) {
+      if (only && f !== only) continue;
+      const err = document.querySelector<HTMLElement>(`#${f}-err`)!;
+      err.textContent = errors[f] ?? '';
+      err.hidden = !errors[f];
+      if (errors[f]) { input(f).setAttribute('aria-invalid', 'true'); input(f).setAttribute('aria-describedby', err.id); }
+      else { input(f).removeAttribute('aria-invalid'); input(f).removeAttribute('aria-describedby'); }
+    }
+  }
+  function fail(message: string) { alertBox.textContent = message; alertBox.hidden = false; alertBox.focus(); }
+  const read = () => Object.fromEntries(new FormData(form)) as Record<string, string>;
+
+  form.addEventListener('focusout', (e) => {
+    const t = e.target as HTMLInputElement;
+    if ((fields as readonly string[]).includes(t.name) && (tried || t.value)) show(validateCustomer(read()).errors, t.name);
+  });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (button.getAttribute('aria-busy') === 'true') return;
+    tried = true;
+    alertBox.hidden = true;
+    const data = read(), items = readCart(), { errors } = validateCustomer(data);
+    show(errors);
+    const first = fields.find((f) => errors[f]);
+    if (first) return input(first).focus();
+    button.setAttribute('aria-busy', 'true');
+    button.textContent = 'Po dërgohet…';
+    try {
+      const res = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, items, key }), signal: AbortSignal.timeout(20000) });
+      const body = (await res.json().catch(() => ({}))) as { number?: string; errors?: FieldErrors; message?: string };
+      if (res.ok && body.number) {
+        try { sessionStorage.setItem('vjollce-porosia', JSON.stringify({ number: body.number, name: data.name, phone: data.phone })); } catch { /* faqja tjetër del pa numër */ }
+        clearCart();
+        location.href = '/faleminderit';
+        return;
+      }
+      if (body.errors) show(body.errors);
+      fail(body.message ?? 'Porosia nuk u dërgua. Provo edhe një herë.');
+    } catch {
+      fail('Porosia nuk u dërgua, sepse lidhja u ndërpre. Të dhënat i ke ende këtu. Provo edhe një herë.');
+    }
+    button.removeAttribute('aria-busy');
+    button.textContent = 'Dërgoje porosinë';
+  });
+</script>

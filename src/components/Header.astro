@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { shop } from '../config/shop';
+const links = [['/#batanijet', 'Batanijet'], ['/#porositja', 'Si porositet'], ['/#kontakti', 'Kontakti']];
+---
+<header class="header">
+  <div class="wrap header__in">
+    <a class="header__logo" href="/" aria-label="Vjollce, faqja kryesore"><Logo /></a>
+    <nav aria-label="Kryesore">{links.map(([href, label]) => <a href={href}>{label}</a>)}</nav>
+    <div class="header__end">
+      <button class="icon-btn" type="button" data-open-cart>
+        <Icon name="bag" /><span class="count" data-count data-n="0" aria-hidden="true">0</span><span class="sr" data-count-label>Shporta</span>
+      </button>
+      <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="Hape menynë"><Icon name="menu" /></button>
+    </div>
+  </div>
+</header>
+<dialog id="menyja" class="menu" aria-label="Menyja">
+  <div class="menu__in">
+    <div class="menu__top">
+      <span class="header__logo"><Logo mono /></span>
+      <button class="icon-btn" type="button" data-close aria-label="Mbylle menynë"><Icon name="close" /></button>
+    </div>
+    <nav class="menu__links" aria-label="Menyja">{links.map(([href, label]) => <a href={href}>{label}</a>)}</nav>
+    <p><a class="link" style="color: var(--ink)" href={`https://www.instagram.com/${shop.instagram}/`}>Instagram: @{shop.instagram}</a></p>
+  </div>
+</dialog>

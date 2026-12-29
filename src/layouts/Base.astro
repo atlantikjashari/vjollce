@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+import CartDrawer from '../components/CartDrawer.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { shop } from '../config/shop';
+interface Props { title: string; description: string; noindex?: boolean }
+const { title, description, noindex } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), shop.url).href;
+const og = new URL('/og.jpg', shop.url).href;
+---
+<!doctype html>
+<html lang="sq">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={shop.name} />
+    <meta property="og:locale" content="sq_XK" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="btn skip" href="#permbajtja">Kalo te përmbajtja</a>
+    <Header />
+    <main id="permbajtja"><slot /></main>
+    <Footer />
+    <CartDrawer />
+    <script>
+      import { start } from '../lib/cart-ui';
+      start();
+    </script>
+  </body>
+</html>

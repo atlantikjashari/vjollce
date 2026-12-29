@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { shop } from '../config/shop';
+---
+<Base title="Privatësia: Vjollce" description="Çka ruajmë kur porosit dhe pse.">
+  <div class="wrap section">
+    <div class="prose">
+      <h1 class="title-1">Privatësia</h1>
+      <p class="lead">Ruajmë vetëm atë që na duhet për ta sjellë batanijen te ti.</p>
+      <h2>Çka ruajmë</h2>
+      <p>Kur dërgon një porosi, ruajmë emrin, numrin e telefonit, emailin, adresën, shënimin dhe batanijet që i zgjodhe.</p>
+      <h2>Pse</h2>
+      <p>Për ta konfirmuar porosinë dhe për ta dërguar. Nuk i përdorim për reklama dhe nuk ua shesim të tjerëve. Korrierit i japim vetëm emrin, adresën dhe numrin.</p>
+      <h2>Ku ruhen</h2>
+      <p>Në listën tonë të porosive te Google dhe te Cloudflare, ku është i vendosur website-i. I sheh vetëm ekipi i Vjollces.</p>
+      <h2>Në pajisjen tënde</h2>
+      <p>Shporta ruhet në shfletuesin tënd, që ta gjesh kur kthehesh. Nuk përdorim cookies për reklama dhe nuk të përcjellim nëpër website-e tjera.</p>
+      <h2>Të drejtat e tua</h2>
+      <p>Mund të kërkosh t’i shohësh, t’i ndreqësh ose t’i fshijmë të dhënat e tua. Na shkruaj në <a class="link" href={`https://www.instagram.com/${shop.instagram}/`}>Instagram, @{shop.instagram}</a>{shop.email && <> ose në <a class="link" href={`mailto:${shop.email}`}>{shop.email}</a></>}.</p>
+    </div>
+  </div>
+</Base>

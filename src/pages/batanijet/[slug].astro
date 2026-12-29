@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { defaultSize, details, priceLabel, products, shop, sizes, type Product } from '../../config/shop';
+import { shot } from '../../lib/images';
+export const getStaticPaths = () => products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+interface Props { product: Product }
+const { product: p } = Astro.props;
+const start = sizes.find((s) => s.id === defaultSize)!;
+const facts = details.filter((d) => d.value);
+const img = '(max-width: 760px) 86vw, (max-width: 860px) 92vw, 780px';
+---
+<Base title={`Batanija ${p.name}: Vjollce`} description={`Batanije me fije shumë të trashë në ngjyrën ${p.name.toLowerCase()}. ${p.intro}`}>
+  <div class="wrap product">
+    <div class="gallery" tabindex="0" role="group" aria-label={`Fotot e batanijes ${p.name}`}>
+      <div class="cover"><Image src={shot('palosur', p.slug)} alt={`Batanija ${p.name}, e palosur`} widths={[420, 720, 1080]} sizes={img} loading="eager" fetchpriority="high" /></div>
+      <div class="cover"><Image src={shot('divan', p.slug)} alt={`Batanija ${p.name} mbi divan`} widths={[420, 720, 1080]} sizes="(max-width: 760px) 86vw, 400px" /></div>
+      <div class="cover"><Image src={shot('thurja', p.slug)} alt={`Thurja e batanijes ${p.name} nga afër`} widths={[420, 720, 1080]} sizes="(max-width: 760px) 86vw, 400px" /></div>
+    </div>
+    <form class="buy" id="blerja" data-slug={p.slug} data-prices={JSON.stringify(Object.fromEntries(sizes.map((s) => [s.id, priceLabel(s.price)])))}>
+      <div class="stack" style="gap: 14px">
+        <h1 class="title-1">Batanija {p.name}</h1>
+        <p class="lead" style="font-weight: 600" data-price aria-live="polite">{priceLabel(start.price)}</p>
+        <p class="muted" style="max-width: 46ch">{p.intro}</p>
+      </div>
+      <div>
+        <h2 class="opt-title">Ngjyra: {p.name}</h2>
+        <div class="options">
+          {products.map((o) => <a class="swatch" href={`/batanijet/${o.slug}`} aria-label={o.name} title={o.name} aria-current={o.slug === p.slug ? 'page' : undefined} style={`--c: ${o.yarn}`} />)}
+        </div>
+      </div>
+      <fieldset>
+        <legend class="opt-title">Madhësia</legend>
+        <div class="options">
+          {sizes.map((s) => (
+            <label class="size"><input type="radio" name="size" value={s.id} checked={s.id === defaultSize} /><span>{s.label}{s.dimensions && <small>{s.dimensions}</small>}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="stack" style="gap: 14px">
+        <button class="btn btn--wide" type="submit">Shto në shportë</button>
+        <p class="small">Nuk paguan në website. {start.price === null ? 'Çmimin, masat dhe dërgesën i konfirmojmë bashkë.' : 'Dërgesën e konfirmojmë bashkë.'}</p>
+      </div>
+      <dl class="facts">{facts.map((d) => <div><dt>{d.label}</dt><dd>{d.value}</dd></div>)}</dl>
+      {shop.imagesAre3D && <p class="small">Fotot janë pamje 3D të modelit. Batanija e vërtetë mund të ndryshojë pak në ngjyrë dhe thurje.</p>}
+    </form>
+  </div>
+  <div class="buybar" id="shiriti"><p><strong>{p.name}</strong><br /><span class="small" data-price>{priceLabel(start.price)}</span></p><button class="btn" type="submit" form="blerja">Shto në shportë</button></div>
+
+  <section class="section" style="background: var(--mist)">
+    <div class="wrap stack" style="gap: 36px">
+      <h2 class="title-1">Ngjyrat tjera</h2>
+      <div class="grid-3 others">{products.filter((o) => o.slug !== p.slug).map((o) => <ProductCard product={o} />)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  @media (max-width: 760px) {
+    .others { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+    .others :global(.card) { flex: 0 0 62%; scroll-snap-align: start; }
+  }
+</style>
+<script>
+  import { addToCart } from '../../lib/cart';
+  import { openCart } from '../../lib/cart-ui';
+  const form = document.querySelector<HTMLFormElement>('#blerja')!;
+  const prices = JSON.parse(form.dataset.prices!) as Record<string, string>;
+  form.addEventListener('change', () => {
+    const size = String(new FormData(form).get('size'));
+    for (const el of document.querySelectorAll('[data-price]')) if (!el.closest('template, .line')) el.textContent = prices[size]!;
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    addToCart(form.dataset.slug!, String(new FormData(form).get('size')));
+    openCart();
+  });
+  // Në telefon butoni rri poshtë sa kohë butoni kryesor nuk shihet.
+  const bar = document.querySelector<HTMLElement>('#shiriti')!;
+  new IntersectionObserver(([entry]) => bar.toggleAttribute('data-on', !entry!.isIntersecting)).observe(form.querySelector('.btn')!);
+</script>
