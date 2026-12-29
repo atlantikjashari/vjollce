@@ -35,7 +35,8 @@ export const details: { label: string; value: string | null }[] = [
 
 export const shop = {
   name: 'Vjollce',
-  url: 'https://vjollceshop.com',
+  /** Adresa e website-it. E përkohshme deri sa të blihet domeni; ndërrohet vetëm këtu. */
+  url: 'https://vjollce.atlantik-jashari.workers.dev',
   instagram: 'vjollce',
   /** Vendose sapo të aktivizohet domeni, p.sh. 'info@vjollceshop.com'. */
   email: null as string | null,
@@ -43,6 +44,9 @@ export const shop = {
   imagesAre3D: true,
   maxQuantity: 10,
 };
+
+/** Në adresën e përkohshme Google nuk e indekson faqen. Hiqet vetvetiu me domenin e vërtetë. */
+export const isTemporaryUrl = shop.url.endsWith('.workers.dev');
 
 export const municipalities = [
   'Deçan', 'Dragash', 'Drenas', 'Ferizaj', 'Fushë Kosovë', 'Gjakovë', 'Gjilan', 'Graçanicë', 'Hani i Elezit', 'Istog',

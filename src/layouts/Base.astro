@@ -3,7 +3,7 @@ import '../styles/global.css';
 import CartDrawer from '../components/CartDrawer.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { shop } from '../config/shop';
+import { isTemporaryUrl, shop } from '../config/shop';
 interface Props { title: string; description: string; noindex?: boolean }
 const { title, description, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), shop.url).href;
@@ -16,7 +16,7 @@ const og = new URL('/og.jpg', shop.url).href;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {noindex || isTemporaryUrl ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={shop.name} />
     <meta property="og:locale" content="sq_XK" />

@@ -1,4 +1,5 @@
 /**
+ * @OnlyCurrentDoc
  * Vjollce: merr porositë nga website-i, i shkruan në këtë tabelë dhe dërgon email.
  *
  * Fjalëkalimi vetë ruhet vetëm në Cloudflare (SHEETS_SECRET). Këtu është vetëm gjurma e tij

@@ -1,8 +1,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { shop } from './src/config/shop.ts';
 
 export default defineConfig({
-  site: 'https://vjollceshop.com',
+  site: shop.url,
   trailingSlash: 'never',
   build: { format: 'file', assets: 'a' },
   integrations: [sitemap({ filter: (p) => !/(porosia|faleminderit)$/.test(p) })],
