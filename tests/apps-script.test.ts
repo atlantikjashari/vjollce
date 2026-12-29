@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { createHash } from 'node:crypto';
 
 const SECRET = 'x'.repeat(32);
 function load(mail: { fail?: boolean } = {}) {
@@ -16,9 +17,11 @@ function load(mail: { fail?: boolean } = {}) {
     SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: () => sheet, getUrl: () => 'https://sheet' }), flush() {} },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     MailApp: { sendEmail: (m: Record<string, string>) => { if (mail.fail) throw new Error('quota'); emails.push(m); } },
+    // Google i kthen bajtet me shenjë (-128…127), si këtu.
+    Utilities: { DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 }, computeDigest: (_a: number, v: string) => [...new Int8Array(createHash('sha256').update(v).digest())] },
     ContentService: { MimeType: { JSON: 1 }, createTextOutput: (t: string) => ({ setMimeType: () => t }) },
   };
-  runInNewContext(readFileSync(new URL('../google-apps-script/Code.gs', import.meta.url), 'utf8').replace('VENDOSE_KËTU', SECRET), ctx);
+  runInNewContext(readFileSync(new URL('../google-apps-script/Code.gs', import.meta.url), 'utf8').replace(/(SECRET_SHA256 = ')[0-9a-f]{64}/, `$1${createHash('sha256').update(SECRET).digest('hex')}`), ctx);
   return { rows, emails, post: (o: unknown) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(o) } })) };
 }
 const order = { secret: SECRET, number: 'VJ-1001', createdAt: '2026-12-29T21:00:00Z', name: '=HYPERLINK("x")', phone: '+38344123456', email: 'a@b.com', city: 'Pejë', address: 'Rruga 1', note: '<b>kati 2</b>', lines: [{ product: 'Kumbull', size: 'E madhe', qty: 2, price: null }], total: null };

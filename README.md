@@ -34,11 +34,11 @@ npm test
 ## Google Sheet
 
 1. Create a Google Sheet, open **Extensions → Apps Script**, paste [`google-apps-script/Code.gs`](google-apps-script/Code.gs).
-2. Put a long random value in `SECRET`.
+2. Generate a long random secret. Put only its SHA-256 hash in `SECRET_SHA256`; the secret itself never goes into the sheet or the repo.
 3. Run `setup` once and allow access.
 4. **Deploy → New deployment → Web app**, execute as *Me*, access *Anyone*. Copy the `/exec` URL.
-5. Store both on the Worker: `npx wrangler secret put SHEETS_URL` and `npx wrangler secret put SHEETS_SECRET`.
+5. Store the URL and the secret on the Worker: `npx wrangler secret put SHEETS_URL` and `npx wrangler secret put SHEETS_SECRET`.
 
 After editing the script, use **Deploy → Manage deployments → Edit → New version**, so the URL stays the same.
 
-Never commit the secret or the `/exec` URL.
+Never commit the secret or the `/exec` URL. The hash is safe to commit.

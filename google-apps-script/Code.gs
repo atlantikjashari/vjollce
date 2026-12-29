@@ -1,9 +1,10 @@
 /**
  * Vjollce: merr porositë nga website-i, i shkruan në këtë tabelë dhe dërgon email.
  *
- * SECRET duhet të jetë i njëjtë me SHEETS_SECRET në Cloudflare. Mos e ruaj në GitHub.
+ * Fjalëkalimi vetë ruhet vetëm në Cloudflare (SHEETS_SECRET). Këtu është vetëm gjurma e tij
+ * SHA-256, prandaj kush e sheh tabelën ose këtë kod nuk mund të dërgojë porosi të rreme.
  */
-const SECRET = 'VENDOSE_KËTU';
+const SECRET_SHA256 = '68c72f6ab180905ae7d836a154fd32a2922488c29262a301d785766110017a79';
 const NOTIFY = 'deniraberveniku@gmail.com';
 const SHEET_NAME = 'Porositë';
 const TIMEZONE = 'Europe/Belgrade';
@@ -45,7 +46,7 @@ function doPost(e) {
   } catch (err) {
     return reply_({ ok: false, error: 'bad json' });
   }
-  if (SECRET.length < 20 || order.secret !== SECRET) return reply_({ ok: false, error: 'forbidden' });
+  if (sha256_(order.secret) !== SECRET_SHA256) return reply_({ ok: false, error: 'forbidden' });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -104,6 +105,10 @@ function notify_(o, row) {
   });
 }
 
+function sha256_(v) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(v || ''), Utilities.Charset.UTF_8)
+    .map((b) => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
+}
 function getSheet_() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
   return book.getSheetByName(SHEET_NAME) || book.insertSheet(SHEET_NAME, 0);
